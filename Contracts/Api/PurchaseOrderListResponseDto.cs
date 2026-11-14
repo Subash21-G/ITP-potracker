@@ -65,6 +65,10 @@ namespace POTracker.Contracts.Api
 
         public decimal TotalMaterialValue { get; init; }
 
+        public decimal TotalPendingValue { get; init; }
+
+        public decimal TotalDispatchedValue { get; init; }
+
         public decimal TotalInvoiceQuantity { get; init; }
 
         public decimal TotalInvoiceBalanceQuantity { get; init; }
@@ -97,6 +101,10 @@ namespace POTracker.Contracts.Api
         public decimal TotalPOQuantity { get; init; }
 
         public decimal TotalMaterialValue { get; init; }
+
+        public decimal TotalPendingValue { get; init; }
+
+        public decimal TotalDispatchedValue { get; init; }
 
         public decimal TotalInvoiceBalanceQuantity { get; init; }
 

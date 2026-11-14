@@ -2060,6 +2060,17 @@ namespace POTracker.Controllers.Api
                         purchaseOrder.Materials
                             .Sum(material =>
                                 (decimal?)material.TotalValue) ?? 0m,
+                    TotalDispatchedValue =
+                        purchaseOrder.Materials
+                            .Sum(material =>
+                                (decimal?)(material.Qty > 0m
+                                    ? material.TotalValue *
+                                      (material.DispatchQty <= 0m
+                                          ? 0m
+                                          : material.DispatchQty >= material.Qty
+                                              ? 1m
+                                              : material.DispatchQty / material.Qty)
+                                    : 0m)) ?? 0m,
                     TotalInvoiceQuantity =
                         purchaseOrder.Materials
                             .Sum(material =>
@@ -2526,6 +2537,9 @@ namespace POTracker.Controllers.Api
                 OverdueMaterials = source.OverdueMaterials,
                 TotalPOQuantity = source.TotalPOQuantity,
                 TotalMaterialValue = source.TotalMaterialValue,
+                TotalPendingValue =
+                    source.TotalMaterialValue - source.TotalDispatchedValue,
+                TotalDispatchedValue = source.TotalDispatchedValue,
                 TotalInvoiceQuantity = source.TotalInvoiceQuantity,
                 TotalInvoiceBalanceQuantity =
                     source.TotalInvoiceBalanceQuantity,
@@ -2558,6 +2572,10 @@ namespace POTracker.Controllers.Api
                     row.TotalPOQuantity),
                 TotalMaterialValue = rows.Sum(row =>
                     row.TotalMaterialValue),
+                TotalDispatchedValue = rows.Sum(row =>
+                    row.TotalDispatchedValue),
+                TotalPendingValue = rows.Sum(row =>
+                    row.TotalMaterialValue - row.TotalDispatchedValue),
                 TotalInvoiceBalanceQuantity = rows.Sum(row =>
                     row.TotalInvoiceBalanceQuantity),
                 TotalPendingDispatchQuantity = rows.Sum(row =>
@@ -2609,21 +2627,31 @@ namespace POTracker.Controllers.Api
                 rows.Sum(row =>
                     row.TotalMaterialValue);
 
+            var totalPendingValue =
+                rows.Sum(row =>
+                    row.TotalPendingValue);
+
+            var totalDispatchedValue =
+                rows.Sum(row =>
+                    row.TotalDispatchedValue);
+
             worksheet.Cell("A1").Value =
                 "PO TRACKER - PURCHASE ORDERS";
 
-            worksheet.Range("A1:S1").Merge();
+            worksheet.Range("A1:U1").Merge();
 
             worksheet.Cell("A2").Value =
                 $"Generated: {DateTime.Now:dd-MM-yyyy hh:mm tt}";
 
-            worksheet.Range("A2:S2").Merge();
+            worksheet.Range("A2:U2").Merge();
 
             worksheet.Cell("A3").Value =
                 $"Purchase orders: {rows.Count} | " +
-                $"Total material value: ₹{totalMaterialValue:N2}";
+                $"Total PO value: ₹{totalMaterialValue:N2} | " +
+                $"Pending: ₹{totalPendingValue:N2} | " +
+                $"Dispatched: ₹{totalDispatchedValue:N2}";
 
-            worksheet.Range("A3:S3").Merge();
+            worksheet.Range("A3:U3").Merge();
 
             var headers = new[]
             {
@@ -2645,7 +2673,9 @@ namespace POTracker.Controllers.Api
                 "Dispatch Balance",
                 "Earliest Delivery",
                 "Latest Delivery",
-                "PDF Available"
+                "PDF Available",
+                "Pending PO Value",
+                "Dispatched PO Value"
             };
 
             for (var index = 0;
@@ -2754,6 +2784,12 @@ namespace POTracker.Controllers.Api
                         ? "No"
                         : "Yes";
 
+                worksheet.Cell(rowNumber, 20).Value =
+                    item.TotalPendingValue;
+
+                worksheet.Cell(rowNumber, 21).Value =
+                    item.TotalDispatchedValue;
+
                 StyleExcelStatus(
                     worksheet,
                     rowNumber,
@@ -2763,7 +2799,7 @@ namespace POTracker.Controllers.Api
             }
 
             var title =
-                worksheet.Range("A1:S1");
+                worksheet.Range("A1:U1");
 
             title.Style.Fill.BackgroundColor =
                 XLColor.FromHtml("#4C2FD4");
@@ -2777,12 +2813,12 @@ namespace POTracker.Controllers.Api
             title.Style.Alignment.Horizontal =
                 XLAlignmentHorizontalValues.Center;
 
-            worksheet.Range("A2:S3")
+            worksheet.Range("A2:U3")
                 .Style.Alignment.Horizontal =
                 XLAlignmentHorizontalValues.Center;
 
             var header =
-                worksheet.Range("A5:S5");
+                worksheet.Range("A5:U5");
 
             header.Style.Fill.BackgroundColor =
                 XLColor.FromHtml("#EDE9FE");
@@ -2833,6 +2869,14 @@ namespace POTracker.Controllers.Api
                         16)
                     .Style.NumberFormat.Format =
                     "0.00";
+
+                worksheet.Range(
+                        6,
+                        20,
+                        5 + rows.Count,
+                        21)
+                    .Style.NumberFormat.Format =
+                    "₹#,##0.00";
             }
 
             worksheet.SheetView.FreezeRows(5);
@@ -2840,7 +2884,7 @@ namespace POTracker.Controllers.Api
             worksheet.RangeUsed()?
                 .SetAutoFilter();
 
-            worksheet.Columns(1, 19)
+            worksheet.Columns(1, 21)
                 .AdjustToContents();
 
             worksheet.Column(3).Width = 22;
@@ -3254,6 +3298,8 @@ namespace POTracker.Controllers.Api
             public decimal TotalPOQuantity { get; init; }
 
             public decimal TotalMaterialValue { get; init; }
+
+            public decimal TotalDispatchedValue { get; init; }
 
             public decimal TotalInvoiceQuantity { get; init; }
 

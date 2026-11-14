@@ -17,6 +17,8 @@ export interface PurchaseOrderListItem {
   readonly overdueMaterials: number;
   readonly totalPOQuantity: number;
   readonly totalMaterialValue?: number;
+  readonly totalPendingValue: number;
+  readonly totalDispatchedValue: number;
   readonly totalInvoiceQuantity: number;
   readonly totalInvoiceBalanceQuantity: number;
   readonly totalDispatchQuantity: number;
@@ -35,6 +37,8 @@ export interface PurchaseOrderListSummary {
   readonly purchaseOrdersWithoutHandler: number;
   readonly totalPOQuantity: number;
   readonly totalMaterialValue?: number;
+  readonly totalPendingValue: number;
+  readonly totalDispatchedValue: number;
   readonly totalInvoiceBalanceQuantity: number;
   readonly totalPendingDispatchQuantity: number;
 }

@@ -27,6 +27,7 @@ namespace POTracker.Security
                     StringComparer.OrdinalIgnoreCase)
                 {
                     "AdminApi",
+                    "AdminUsersExcelApi",
                     "AnalyticsApi",
                     "AuditApi",
                     "ReportsApi"

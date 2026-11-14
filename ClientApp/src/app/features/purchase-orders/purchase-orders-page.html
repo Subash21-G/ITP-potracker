@@ -117,11 +117,29 @@
   <article class="po-quantity-card po-quantity-card--violet">
     <span class="po-quantity-card__icon">₹</span>
     <div>
-      <small>Total Material Value</small>
+      <small>Total PO Value</small>
       <strong>
         ₹{{ (summary().totalMaterialValue ?? 0) | number: '1.2-2' }}
       </strong>
       <span>Basic value of filtered PO materials</span>
+    </div>
+  </article>
+
+  <article class="po-quantity-card po-quantity-card--amber">
+    <span class="po-quantity-card__icon">PV</span>
+    <div>
+      <small>Pending PO Value</small>
+      <strong>₹{{ summary().totalPendingValue | number: '1.2-2' }}</strong>
+      <span>Value remaining to dispatch</span>
+    </div>
+  </article>
+
+  <article class="po-quantity-card po-quantity-card--green">
+    <span class="po-quantity-card__icon">DV</span>
+    <div>
+      <small>Dispatched PO Value</small>
+      <strong>₹{{ summary().totalDispatchedValue | number: '1.2-2' }}</strong>
+      <span>Value already dispatched</span>
     </div>
   </article>
 
@@ -597,6 +615,12 @@
               <strong>
                 ₹{{ (purchaseOrder.totalMaterialValue ?? 0) | number: '1.2-2' }}
               </strong>
+              <span class="secondary-value">
+                Pending ₹{{ purchaseOrder.totalPendingValue | number: '1.2-2' }}
+              </span>
+              <span class="secondary-value">
+                Dispatched ₹{{ purchaseOrder.totalDispatchedValue | number: '1.2-2' }}
+              </span>
             </td>
             <td class="number-cell">
               <strong class="quantity--danger">

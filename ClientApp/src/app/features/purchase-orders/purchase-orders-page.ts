@@ -35,6 +35,8 @@ const EMPTY_SUMMARY: PurchaseOrderListSummary = {
   purchaseOrdersWithoutHandler: 0,
   totalPOQuantity: 0,
   totalMaterialValue: 0,
+  totalPendingValue: 0,
+  totalDispatchedValue: 0,
   totalInvoiceBalanceQuantity: 0,
   totalPendingDispatchQuantity: 0,
 };

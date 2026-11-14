@@ -9,11 +9,14 @@
 # .NET build folders
 node_modules/
 .build-validation/
+.validation-build/
 bin/
 obj/
 out/
 publish/
 artifacts/
+tmp/
+.playwright-mcp/
 
 # Databases and backups
 *.db
