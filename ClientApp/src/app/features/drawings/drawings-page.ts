@@ -95,7 +95,8 @@ export class DrawingsPage {
     withVersion: 0,
   });
 
-  readonly page = signal(1);
+  // Restored so returning from "Upload files" lands on the same page.
+  readonly page = signal(Math.max(1, Number(sessionStorage.getItem('drawings.page')) || 1));
   readonly pageSize = signal(25);
 
   readonly sortColumn = signal<DrawingExcelFilterColumn | null>(null);
@@ -482,6 +483,7 @@ export class DrawingsPage {
           this.summary.set(response.summary);
 
           this.page.set(response.page);
+          sessionStorage.setItem('drawings.page', String(response.page));
 
           this.pageSize.set(response.pageSize);
 

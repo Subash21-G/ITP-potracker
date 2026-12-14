@@ -45,6 +45,7 @@ describe('MaterialFilesPage', () => {
               paramMap: {
                 get: () => String(material.id),
               },
+              queryParamMap: { get: () => null },
             },
           },
         },
@@ -136,6 +137,7 @@ describe('MaterialFilesPage', () => {
               paramMap: {
                 get: () => String(material.id),
               },
+              queryParamMap: { get: () => null },
             },
           },
         },
@@ -240,6 +242,7 @@ describe('MaterialFilesPage', () => {
               paramMap: {
                 get: () => String(material.id),
               },
+              queryParamMap: { get: () => null },
             },
           },
         },

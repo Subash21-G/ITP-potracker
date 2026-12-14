@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using POTracker.Data;
 using POTracker.Models;
 using POTracker.Services;
@@ -8,7 +9,7 @@ public sealed class PartialInvoiceMatchingTests
     [Fact]
     public async Task PartialInvoiceThenBalanceInvoice_UsesRemainingQuantity()
     {
-        await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).ConfigureWarnings(x => x.Ignore(InMemoryEventId.TransactionIgnoredWarning)).Options);
         var material = new Material { PurchaseOrder = new PurchaseOrder { PONumber = "450001" }, MaterialNo = "MAT001", LineItem = "M-10", Qty = 100, BalanceQty = 100 };
         db.Materials.Add(material);
         await db.SaveChangesAsync();
@@ -42,7 +43,7 @@ public sealed class PartialInvoiceMatchingTests
     [InlineData("", null)]
     public async Task AmbiguousOrMissingNumericLine_RemainsPending(string pendingLine, string? duplicateLine)
     {
-        await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).ConfigureWarnings(x => x.Ignore(InMemoryEventId.TransactionIgnoredWarning)).Options);
         var po = new PurchaseOrder { PONumber = "450001" };
         var material = new Material { PurchaseOrder = po, MaterialNo = "MAT001", LineItem = "M-10", Qty = 100 };
         db.Materials.Add(material);

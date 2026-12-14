@@ -1,15 +1,21 @@
 <section class="material-files-page">
   <header class="page-header">
     <div>
-      <a
-        class="back-link"
-        [routerLink]="[
-          '/materials',
-          materialId()
-        ]"
-      >
-        ← Back to material details
-      </a>
+      @if (fromDrawings) {
+        <a class="back-link" routerLink="/drawings">
+          ← Back to drawings
+        </a>
+      } @else {
+        <a
+          class="back-link"
+          [routerLink]="[
+            '/materials',
+            materialId()
+          ]"
+        >
+          ← Back to material details
+        </a>
+      }
 
       <span class="eyebrow">Drawing and files</span>
       <h1>CAD, hand sketch &amp; outsourced files</h1>

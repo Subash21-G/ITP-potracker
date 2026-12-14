@@ -95,7 +95,7 @@ namespace POTracker.Controllers.Api
                     {
                         TotalMaterials = group.Count(),
                         MissingDrawings = group.Count(item =>
-                            item.DrawingFilePath == null || item.DrawingFilePath == ""),
+                            !((item.DrawingFilePath != null && item.DrawingFilePath != "") || (item.WebDrawingFilePath != null && item.WebDrawingFilePath != "") || (item.HandSketchFilePath != null && item.HandSketchFilePath != "") || (item.OutsourceDrawingFilePath != null && item.OutsourceDrawingFilePath != ""))),
                         UpdatedThisWeek = group.Count(item =>
                             item.DrawingUpdatedDate.HasValue &&
                             item.DrawingUpdatedDate.Value >= fastWeekStart),
@@ -561,9 +561,9 @@ namespace POTracker.Controllers.Api
                         PdfFilePath =
                             item.PDFFilePath,
 
+                        // Any uploaded drawing (CAD, WEG, hand sketch, outsourced) counts.
                         HasDrawing =
-                            item.DrawingFilePath != null &&
-                            item.DrawingFilePath != string.Empty
+                            (item.DrawingFilePath != null && item.DrawingFilePath != "") || (item.WebDrawingFilePath != null && item.WebDrawingFilePath != "") || (item.HandSketchFilePath != null && item.HandSketchFilePath != "") || (item.OutsourceDrawingFilePath != null && item.OutsourceDrawingFilePath != "")
                     })
                 .ToListAsync(
                     cancellationToken);
@@ -970,8 +970,7 @@ namespace POTracker.Controllers.Api
                             item.PDFFilePath != null &&
                             item.PDFFilePath != string.Empty)
                         : query.Where(item =>
-                            item.DrawingFilePath != null &&
-                            item.DrawingFilePath != string.Empty),
+                            (item.DrawingFilePath != null && item.DrawingFilePath != "") || (item.WebDrawingFilePath != null && item.WebDrawingFilePath != "") || (item.HandSketchFilePath != null && item.HandSketchFilePath != "") || (item.OutsourceDrawingFilePath != null && item.OutsourceDrawingFilePath != "")),
 
                 "missing" =>
                     usePdfFile
@@ -979,8 +978,7 @@ namespace POTracker.Controllers.Api
                             item.PDFFilePath == null ||
                             item.PDFFilePath == string.Empty)
                         : query.Where(item =>
-                            item.DrawingFilePath == null ||
-                            item.DrawingFilePath == string.Empty),
+                            !((item.DrawingFilePath != null && item.DrawingFilePath != "") || (item.WebDrawingFilePath != null && item.WebDrawingFilePath != "") || (item.HandSketchFilePath != null && item.HandSketchFilePath != "") || (item.OutsourceDrawingFilePath != null && item.OutsourceDrawingFilePath != ""))),
 
                 _ =>
                     query

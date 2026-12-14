@@ -99,6 +99,16 @@ namespace POTracker.Services
             MatchPendingInvoicesForMaterialAsync(
                 int materialId)
         {
+            // Same isolation as the background auto-match, so the two cannot
+            // both pass the duplicate check and count one invoice row twice.
+            var ownsTransaction =
+                _context.Database.CurrentTransaction == null;
+
+            await using var transaction = ownsTransaction
+                ? await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable)
+                : null;
+
             var material =
                 await _context.Materials
                     .Include(x => x.PurchaseOrder)
@@ -115,6 +125,11 @@ namespace POTracker.Services
                     material);
 
             await _context.SaveChangesAsync();
+
+            if (transaction != null)
+            {
+                await transaction.CommitAsync();
+            }
 
             return matchedCount;
         }

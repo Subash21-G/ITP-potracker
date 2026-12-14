@@ -947,6 +947,9 @@ namespace POTracker.Controllers.Api
                 throw;
             }
 
+            // The wwwroot copy is only a staging file; downloads read private storage.
+            try { System.IO.File.Delete(physicalFilePath); } catch (IOException) { }
+
             var secureFilePath =
                 _documentReferences.ToDownloadUrl(
                     privateDocument.RelativePath,

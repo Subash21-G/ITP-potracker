@@ -43,6 +43,7 @@ export class MaterialFilesPage implements OnInit {
     viewChild<ElementRef<HTMLInputElement>>('webDrawingInput');
 
   readonly materialId = signal(0);
+  readonly fromDrawings = this.route.snapshot.queryParamMap.get('from') === 'drawings';
   readonly material = signal<MaterialDetails | null>(null);
   readonly selectedPdf = signal<File | null>(null);
   readonly selectedDrawing = signal<File | null>(null);

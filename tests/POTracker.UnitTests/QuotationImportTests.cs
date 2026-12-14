@@ -70,6 +70,35 @@ public sealed class QuotationImportTests
     }
 
     [Fact]
+    public async Task MastersheetOptionsExposeProcessVendorAndSource()
+    {
+        await using var database = CreateDatabase();
+        database.MasterSheetProcessOptions.AddRange(
+            new MasterSheetProcessOption
+            {
+                ProcessName = "Turning",
+                VendorName = "Mohan Engg",
+                Source = "Outsource"
+            },
+            new MasterSheetProcessOption
+            {
+                ProcessName = "Tapping",
+                Source = "In-house"
+            });
+        await database.SaveChangesAsync();
+
+        var action = await new QuotationMastersheetApiController(database).GetProcessOptions(default);
+
+        var response = Assert.IsType<OkObjectResult>(action.Result);
+        var options = Assert.IsAssignableFrom<IReadOnlyList<MasterSheetProcessOptionDto>>(response.Value);
+        Assert.Equal(2, options.Count);
+        Assert.Equal(("Turning", "Mohan Engg", "Outsource"),
+            (options[0].ProcessName, options[0].VendorName, options[0].Source));
+        Assert.Equal(("Tapping", "", "In-house"),
+            (options[1].ProcessName, options[1].VendorName, options[1].Source));
+    }
+
+    [Fact]
     public void RejectsIncorrectLineTotal()
     {
         var request = Request();
